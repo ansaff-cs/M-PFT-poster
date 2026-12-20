@@ -1,0 +1,62 @@
+{
+  "columns": [
+    {
+      "id": "col1",
+      "widthMm": 314,
+      "cards": [
+        "problem"
+      ]
+    },
+    {
+      "id": "col2",
+      "widthMm": 298,
+      "cards": [
+        "idea",
+        "method"
+      ]
+    },
+    {
+      "id": "col3",
+      "widthMm": null,
+      "cards": [
+        "novel",
+        "average",
+        "shots"
+      ]
+    },
+    {
+      "id": "col4",
+      "widthMm": 282,
+      "cards": [
+        "drift",
+        "ablation",
+        "shift",
+        "takeaways"
+      ]
+    }
+  ],
+  "cardHeights": {},
+  "fontScale": 1.3,
+  "logos": [
+    {
+      "src": "logos/logo-mbzuai.png",
+      "alt": "MBZUAI",
+      "heightMm": 22
+    },
+    {
+      "src": "logos/logo-aiu.png",
+      "alt": "Albukhary International University",
+      "heightMm": 32
+    },
+    {
+      "src": "logos/logo-entc.png",
+      "alt": "ENTC, University of Moratuwa",
+      "heightMm": 28
+    },
+    {
+      "src": "logos/logo-uom.png",
+      "alt": "University of Moratuwa",
+      "heightMm": 21
+    }
+  ]
+}

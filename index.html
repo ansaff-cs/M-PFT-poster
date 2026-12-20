@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M-PFT - WACV 2027 Poster</title>
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="vendor/katex.min.css">
+<script src="vendor/katex.min.js"></script>
+<script src="vendor/react.js"></script>
+<script src="vendor/react-dom.js"></script>
+<script src="vendor/babel.min.js"></script>
+<style>
+  :root {
+    --accent:#0e6b6b; --tint:#eaf4f4; --warm:#c4572b; --warm-tint:#fdf1ec;
+    --text:#222426; --muted:#565c62; --rule:#d9dde0;
+    --gap:6mm; --pad:13mm; --font-scale:1.3;
+    --serif:'Source Serif 4',Georgia,serif; --sans:'Source Sans 3','Segoe UI',sans-serif;
+  }
+  @page { size: 48in 24in; margin: 0; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { font-family:var(--sans); color:var(--text); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body { width:1219.2mm; height:609.6mm; background:#fff; overflow:hidden; transform-origin:top left; }
+  #root { width:100%; height:100%; display:grid; grid-template-rows:auto minmax(0,1fr); }
+  @media screen { html { background:#bbb; overflow:hidden; width:100vw; height:100vh; } body { position:absolute; box-shadow:0 4px 30px rgba(0,0,0,.3); } }
+  @media print { html { background:none; } body { position:static; transform:none!important; box-shadow:none; } .toolbar,.divider,.swap-handle,.drop-zone { display:none!important; } }
+  body.preview .divider, body.preview .swap-handle, body.preview .drop-zone { display:none!important; }
+
+  /* header */
+  .header { padding:9mm var(--pad) 6mm; display:flex; align-items:center; gap:14mm; border-bottom:2.2mm solid var(--accent); }
+  .header-left { flex:1; }
+  .header h1 { font-family:var(--serif); font-size:74pt; font-weight:700; line-height:1.06; margin-bottom:3.5mm; }
+  .header h1 .m { color:var(--accent); }
+  .header .authors { font-size:33pt; font-weight:600; line-height:1.2; }
+  .header .aff { font-size:23pt; color:var(--muted); margin-top:1.5mm; line-height:1.2; }
+  .header sup { font-size:.62em; color:var(--accent); line-height:0; }
+  .header-logos { display:grid; grid-template-columns:auto auto; gap:6mm 10mm; align-items:center; justify-items:center; flex-shrink:0; }
+  .header-logos img { object-fit:contain; display:block; }
+  .header-right { display:flex; align-items:center; gap:8mm; flex-shrink:0; }
+  .venue img { width:142mm; height:auto; display:block; }
+  .qr { text-align:center; }
+  .qr img { width:46mm; height:46mm; display:block; margin:0 auto; }
+  .qr .ql { font-size:18pt; font-weight:700; color:var(--accent); line-height:1.1; }
+
+  /* columns and cards */
+  .poster { display:flex; gap:var(--gap); padding:6mm var(--pad) 9mm; min-height:0; overflow:hidden; }
+  .col { display:flex; flex-direction:column; gap:var(--gap); min-height:0; min-width:0; overflow:hidden; }
+  .card { display:flex; flex-direction:column; overflow:hidden; min-height:0; flex:0 0 auto; position:relative; }
+  .card.grow { flex:1 1 0; }
+  .card h2 { font-family:var(--serif); font-size:calc(29pt*var(--font-scale)); font-weight:700; line-height:1.12; color:var(--accent); padding-bottom:1.5mm; border-bottom:.8mm solid var(--accent); margin-bottom:3.5mm; flex-shrink:0; }
+  .card p, .card li { font-size:calc(20pt*var(--font-scale)); line-height:1.25; }
+  .card ul { padding-left:9mm; flex-shrink:0; }
+  .card li { margin-bottom:1.8mm; }
+  .card li::marker { color:var(--accent); }
+  .hl { background:var(--tint); border-left:2mm solid var(--accent); padding:3.5mm 5mm; margin-bottom:3.5mm; flex-shrink:0; }
+  .hl p { font-weight:600; }
+  .w { color:var(--warm); font-weight:700; } .a { color:var(--accent); font-weight:700; }
+
+  .fig { flex:1; display:flex; flex-direction:column; min-height:0; }
+  .fig-wrap { flex:1; min-height:0; overflow:hidden; display:flex; gap:4mm; }
+  .fig-wrap img { flex:1; min-width:0; width:100%; height:100%; object-fit:contain; display:block; }
+  .card .cap { font-size:calc(16pt*var(--font-scale)); color:var(--muted); line-height:1.22; margin-top:2mm; flex-shrink:0; }
+  .cap b { color:var(--text); }
+  .rel { flex:1; min-height:0; display:grid; grid-template-columns:104mm 1fr 1fr; grid-template-rows:auto repeat(4,minmax(0,1fr)); gap:1.5mm 3mm; }
+  .rel .h { font-size:calc(18pt*var(--font-scale)); line-height:1.15; font-weight:700; text-align:center; }
+  .rel .h span { font-weight:400; color:var(--warm); }
+  .rel .l { align-self:center; }
+  .rel .n { font-size:calc(20pt*var(--font-scale)); font-weight:700; line-height:1.2; margin-bottom:2mm; white-space:nowrap; }
+  .rel .e { font-size:calc(19pt*var(--font-scale)); line-height:1.25; color:var(--text); font-weight:400; } .rel .e b { font-size:1.15em; }
+  .rel .e b.w { color:var(--warm); } .rel .e b.a { color:var(--accent); }
+  .card[data-id=problem] .hl p { font-size:calc(23pt*var(--font-scale)); }
+  .rel img { width:100%; height:100%; min-height:0; object-fit:contain; }
+
+  /* method */
+  .obj { border-left:2mm solid var(--accent); padding:0 0 0 5mm; margin-bottom:4mm; flex-shrink:0; }
+  .obj h3 { font-size:calc(21pt*var(--font-scale)); line-height:1.2; }
+  .eq { text-align:center; padding:2mm 0; font-size:calc(21pt*var(--font-scale)); }
+  .eq.total { background:var(--tint); padding:4mm 2mm; margin-bottom:3mm; flex-shrink:0; }
+  .katex { font-size:1.05em!important; }
+
+  /* tables */
+  table { width:100%; border-collapse:collapse; font-size:calc(19pt*var(--font-scale)); font-variant-numeric:tabular-nums; flex-shrink:0; border-top:.6mm solid var(--text); border-bottom:.6mm solid var(--text); }
+  th { font-weight:700; padding:1.4mm 2mm; text-align:right; border-bottom:.35mm solid var(--text); line-height:1.15; }
+  td { padding:1.15mm 2mm; text-align:right; line-height:1.2; }
+  th.l, td.l { text-align:left; }
+  th.c { text-align:center; }
+  .ours { background:var(--tint); }
+  tr.sep td { border-top:.35mm solid var(--text); }
+  td b { color:var(--accent); }
+
+  /* editor UI */
+  .toolbar { position:fixed; top:8px; right:8px; z-index:1000; display:flex; gap:calc(6px*var(--ui,1)); }
+  .toolbar button { font-family:var(--sans); font-size:calc(12px*var(--ui,1)); font-weight:700; padding:calc(5px*var(--ui,1)) calc(12px*var(--ui,1)); border-radius:calc(5px*var(--ui,1)); border:1px solid #ccc; cursor:pointer; background:#eee; color:#444; }
+  .card .swap-handle { position:absolute; top:0; right:0; width:11mm; height:11mm; background:var(--accent); color:#fff; border-radius:2mm; font-size:18pt; text-align:center; line-height:11mm; cursor:pointer; z-index:10; user-select:none; opacity:.35; }
+  .card .swap-handle:hover { opacity:.85; }
+  .card.swap-selected { outline:1.2mm solid var(--warm); outline-offset:-1.2mm; }
+  .card.swap-selected .swap-handle { background:var(--warm); opacity:1; }
+  .divider { position:relative; z-index:50; flex-shrink:0; }
+  .divider::after { content:''; position:absolute; background:rgba(14,107,107,.12); border-radius:1.5mm; }
+  .divider:hover::after, .divider.active::after { background:rgba(14,107,107,.5); }
+  .col-resize { width:6mm; cursor:col-resize; margin:0 -6mm; } .col-resize::after { top:0; bottom:0; left:1.5mm; width:3mm; }
+  .row-resize { height:6mm; cursor:row-resize; margin:-6mm 0; } .row-resize::after { left:0; right:0; top:1.5mm; height:3mm; }
+  .drop-zone { height:0; position:relative; z-index:60; margin-bottom:calc(-1*var(--gap)); } .drop-zone:last-child { margin-bottom:0; margin-top:calc(-1*var(--gap)); }
+  .drop-zone.visible { height:8mm; margin:0; }
+  .drop-zone-inner { position:absolute; inset:0 2mm; border-radius:1.5mm; background:rgba(196,87,43,.15); border:.8mm dashed var(--warm); cursor:pointer; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useRef, useEffect, useCallback } = React;
+const MM = 3.7795275591;
+/* CUSTOMIZE: poster dimensions in mm */
+const POSTER_W_MM = 1219.2;
+const POSTER_H_MM = 609.6;
+
+const T = ({children}) => <span dangerouslySetInnerHTML={{__html: katex.renderToString(children, {throwOnError:false})}} />;
+const D = ({children}) => <span dangerouslySetInnerHTML={{__html: katex.renderToString('\\displaystyle ' + children, {throwOnError:false})}} />;
+const CE = String.raw`\mathcal{L}_{\text{CE}}`, MMX = String.raw`\mathcal{L}_{\text{min-max}}`, ANC = String.raw`\mathcal{L}_{\text{anchor}}`;
+
+/* Novel-class ECE, CLIP ViT-B/16 (paper Tab. 1). Bold = lowest in row. */
+const NOVEL = [
+  ['CoOp',12.63,7.13,5.06,4.75], ['CoCoOp',5.55,5.15,3.84,3.79], ['KgCoOp',3.90,4.57,3.48,3.72],
+  ['MaPLe',6.18,4.86,4.48,4.08], ['ProDA',9.03,4.15,3.42,3.99], ['ProGrad',4.52,3.91,3.70,3.51],
+  ['PromptSRC',4.57,3.81,3.80,3.74], ['HiCroPL',3.69,3.75,4.03,3.71], ['MMRL',3.72,4.95,6.10,3.47],
+  ['Average',5.98,4.70,4.21,3.86],
+];
+
+/* Reliability diagrams: key, label, base ECE, novel ECE, colours (w = no better than L_CE, a = improved) */
+const REL = [
+  ['ce', <T>{CE}</T>, '4.77', '11.61', 'w', 'w'],
+  ['minmax', <T>{CE + '+' + MMX}</T>, '2.26', '14.01', 'a', 'w'],
+  ['anchor', <T>{CE + '+' + ANC}</T>, '4.08', '8.11', 'a', 'a'],
+  ['full', 'M\u2011PFT (both)', '3.76', '8.70', 'a', 'a'],
+];
+
+const CARD_REGISTRY = {
+  problem: { title: 'Prompt tuning breaks calibration in two ways', grow: true, body: (<>
+    <div className="hl"><p>Prompt-tuned VLMs are <span className="w">underconfident on base classes</span> and <span className="w">overconfident on novel classes</span>.</p></div>
+    <ul>
+      <li><b>Embedding collapse</b> (<T>{String.raw`\theta_{jk}\downarrow`}</T>): class embeddings crowd together, capping confidence on base classes.</li>
+      <li><b>Semantic drift</b> (<T>{String.raw`\theta_{j}\uparrow`}</T>): embeddings leave their zero-shot positions, inflating confidence on novel classes.</li>
+    </ul>
+    <div className="rel">
+      <div></div><div className="h">Base <span>underconfident</span></div><div className="h">Novel <span>overconfident</span></div>
+      {REL.map(([k, name, b, n, bc, nc]) => <React.Fragment key={k}>
+        <div className={'l' + (k === 'full' ? ' a' : '')}><div className="n">{name}</div>
+          <div className="e">Base ECE <b className={bc}>{b}</b></div><div className="e">Novel ECE <b className={nc}>{n}</b></div></div>
+        <img src={'rel_base_' + k + '.jpg'} alt={'Base classes, ' + k} /><img src={'rel_novel_' + k + '.jpg'} alt={'Novel classes, ' + k} />
+      </React.Fragment>)}
+    </div>
+    <p className="cap"><b>Reliability diagrams</b> (diagonal = perfect). Min-max helps base but worsens novel; anchor mainly helps novel. <b>M-PFT improves both.</b></p>
+  </>) },
+  idea: { title: 'Key idea: enlarge the angular margin', grow: true, body: (<>
+    <div className="fig"><div className="fig-wrap"><img src="sketch.png" alt="Class embeddings on the hypersphere under each loss" /></div>
+    <p className="cap"><b>Class embeddings on the hypersphere.</b> Pushing classes apart raises <T>{String.raw`\theta_{jk}`}</T>; anchoring to zero-shot lowers <T>{String.raw`\theta_{j}`}</T>. Together they enlarge the margin <T>{String.raw`\theta_{jk}-\theta_{j}`}</T>.</p></div>
+  </>) },
+  method: { title: 'M-PFT: two complementary regularizers', grow: false, body: (<>
+    <div className="obj"><h3>1. Min-max: separate the closest classes</h3>
+      <div className="eq"><D>{MMX + String.raw`=\frac{1}{N}\sum_{j=1}^{N}\max_{k\neq j}\,\boldsymbol{S}_{jk}`}</D></div>
+      <p><T>{String.raw`\boldsymbol{S}_{jk}`}</T>: cosine similarity of tunable classes <T>j</T>, <T>k</T></p></div>
+    <div className="obj"><h3>2. Anchor: stay close to zero-shot</h3>
+      <div className="eq"><D>{ANC + String.raw`=\frac{1}{N}\sum_{j=1}^{N}\theta_{j}^{2}`}</D></div>
+      <p><T>{String.raw`\theta_j`}</T>: angle to the zero-shot embedding (gradient blocked)</p></div>
+    <div className="eq total"><T>{String.raw`\mathcal{L}_{\text{total}}=` + CE + String.raw`+\lambda_1` + MMX + String.raw`+\lambda_2` + ANC}</T></div>
+    <p>Same <T>{String.raw`\lambda_1=0.4,\ \lambda_2=1.4`}</T> for all 15 datasets.</p>
+  </>) },
+  novel: { title: 'Lowest average error on novel classes', grow: false, body: (<>
+    <table><thead><tr><th className="l">Novel ECE ↓</th><th>Baseline</th><th>DAC</th><th>TCPT</th><th className="ours">M-PFT</th></tr></thead>
+      <tbody>{NOVEL.map(([n, ...v]) => { const m = Math.min(...v); return (
+        <tr key={n} className={n === 'Average' ? 'sep' : ''}><td className="l">{n === 'Average' ? <strong>{n}</strong> : n}</td>
+          {v.map((x, i) => <td key={i} className={i === 3 ? 'ours' : ''}>{x === m ? <b>{x.toFixed(2)}</b> : x.toFixed(2)}</td>)}</tr>); })}
+      </tbody></table>
+    <p className="cap">ECE (×10<sup>−2</sup>), CLIP ViT-B/16, mean over 10 fine-grained datasets, 16 shots, 3 seeds.</p>
+  </>) },
+  average: { title: 'Competitive on base, accuracy maintained', grow: false, body: (<>
+    <table><thead>
+      <tr><th className="l" rowSpan="2">Average of<br/>9 methods</th><th className="c" colSpan="2">Base</th><th className="c" colSpan="2">Novel</th></tr>
+      <tr><th>Acc. ↑</th><th>ECE ↓</th><th>Acc. ↑</th><th>ECE ↓</th></tr></thead>
+      <tbody>
+        <tr><td className="l">CLIP</td><td>82.04</td><td>4.54</td><td>74.09</td><td>5.98</td></tr>
+        <tr><td className="l">+ TCPT</td><td>82.37</td><td><b>3.73</b></td><td>74.08</td><td>4.21</td></tr>
+        <tr className="ours"><td className="l"><strong>+ M-PFT</strong></td><td><b>82.47</b></td><td>3.85</td><td><b>75.32</b></td><td><b>3.86</b></td></tr>
+        <tr className="sep"><td className="l">SigLIP</td><td>86.52</td><td>2.75</td><td>80.07</td><td>4.31</td></tr>
+        <tr><td className="l">+ TCPT</td><td><b>86.68</b></td><td>2.63</td><td>80.58</td><td>4.30</td></tr>
+        <tr className="ours"><td className="l"><strong>+ M-PFT</strong></td><td>86.38</td><td><b>2.54</b></td><td><b>81.08</b></td><td><b>3.69</b></td></tr>
+      </tbody></table>
+  </>) },
+  drift: { title: 'A larger margin means lower error', grow: true, body: (
+    <div className="fig"><div className="fig-wrap"><img src="cos_div.png" alt="Base classes: ECE against similarity between class embeddings" /><img src="cos_id.png" alt="Novel classes: ECE against similarity to zero-shot embeddings" /></div>
+    <p className="cap"><b>Left, base classes:</b> ECE tends to be lower when classes are further apart (weak trend). <b>Right, novel classes:</b> ECE falls as embeddings stay closer to zero-shot.</p></div>) },
+  shift: { title: 'Robust to distribution shift', grow: false, body: (<>
+    <table><thead>
+      <tr><th className="l" rowSpan="2">ImageNet + 4 shifts</th><th className="c" colSpan="2">Base</th><th className="c" colSpan="2">Novel</th></tr>
+      <tr><th>Acc. ↑</th><th>ECE ↓</th><th>Acc. ↑</th><th>ECE ↓</th></tr></thead>
+      <tbody>
+        <tr><td className="l">Zero-shot</td><td>60.52</td><td>3.92</td><td>60.52</td><td>4.03</td></tr>
+        <tr><td className="l">MaPLe</td><td>70.19</td><td>3.00</td><td>68.95</td><td>2.90</td></tr>
+        <tr><td className="l">+ TCPT</td><td>70.04</td><td>2.73</td><td>68.77</td><td>2.55</td></tr>
+        <tr className="ours"><td className="l"><strong>+ M-PFT</strong></td><td><b>71.20</b></td><td><b>2.03</b></td><td><b>69.92</b></td><td><b>1.95</b></td></tr>
+      </tbody></table>
+  </>) },
+  shots: { title: 'Stable from 4 to 32 shots', grow: true, body: (
+    <div className="fig"><div className="fig-wrap"><img src="base_shots.png" alt="Base ECE against shots" /><img src="novel_shots.png" alt="Novel ECE against shots" /></div>
+    <p className="cap"><b>Solid: M-PFT. Dashed: baseline.</b> Baseline error on novel classes climbs with more shots; M‑PFT stays low.</p></div>) },
+  ablation: { title: 'Both terms are needed', grow: false, body: (<>
+    <table><thead>
+      <tr><th className="l" rowSpan="2">Loss (MaPLe)</th><th className="c" colSpan="2">Base</th><th className="c" colSpan="2">Novel</th></tr>
+      <tr><th>Acc. ↑</th><th>ECE ↓</th><th>Acc. ↑</th><th>ECE ↓</th></tr></thead>
+      <tbody>
+        <tr><td className="l"><T>{CE}</T></td><td>82.41</td><td>3.29</td><td>75.64</td><td>6.18</td></tr>
+        <tr><td className="l">+ <T>{MMX}</T></td><td>81.74</td><td><b>2.49</b></td><td>72.06</td><td>6.80</td></tr>
+        <tr><td className="l">+ <T>{ANC}</T></td><td><b>82.64</b></td><td>3.25</td><td>75.36</td><td>4.28</td></tr>
+        <tr><td className="l">+ both, no blocking</td><td>82.43</td><td>3.12</td><td>75.88</td><td>4.11</td></tr>
+        <tr className="ours"><td className="l"><strong>+ both (M-PFT)</strong></td><td>82.38</td><td>2.80</td><td><b>76.10</b></td><td><b>4.08</b></td></tr>
+      </tbody></table>
+    <p className="cap">Min-max alone helps base but hurts novel classes. Anchoring fixes novel. Blocking the zero-shot gradient gives the best balance.</p>
+  </>) },
+  takeaways: { title: 'Takeaways', grow: false, body: (
+    <ul>
+      <li>Dual miscalibration is <b>geometric</b>: collapse hurts base classes, drift hurts novel ones.</li>
+      <li>M-PFT <b>plugs into 9 prompt-tuning methods</b> with negligible overhead.</li>
+      <li>Average novel ECE drops <span className="a">5.98 → 3.86</span> on CLIP and <span className="a">4.31 → 3.69</span> on SigLIP.</li>
+    </ul>) },
+};
+
+const DEFAULT_LAYOUT = { columns: [
+  { id:'col1', widthMm:314, cards:['problem'] },
+  { id:'col2', widthMm:298, cards:['idea','method'] },
+  { id:'col3', widthMm:null, cards:['novel','average','shots'] },
+  { id:'col4', widthMm:282, cards:['drift','ablation','shift','takeaways'] },
+] };
+const DEFAULT_CARD_HEIGHTS = {};
+const DEFAULT_FONT_SCALE = 1.3;
+const DEFAULT_LOGOS = [
+  { src:'logos/logo-mbzuai.png', alt:'MBZUAI', heightMm:22 },
+  { src:'logos/logo-aiu.png', alt:'Albukhary International University', heightMm:32 },
+  { src:'logos/logo-entc.png', alt:'ENTC, University of Moratuwa', heightMm:28 },
+  { src:'logos/logo-uom.png', alt:'University of Moratuwa', heightMm:21 },
+];
+
+/* ================================================================
+   FRAMEWORK CODE — generally don't need to modify below this line
+   ================================================================ */
+
+function cloneLayout(layout) {
+  return { columns: layout.columns.map(c => ({ id: c.id, widthMm: c.widthMm, cards: [...c.cards] })) };
+}
+
+const LS_KEY = 'mpft-wacv2027-poster';
+function getFullConfig(layout, cardHeights, fontScale, logos) {
+  return { columns: layout.columns, cardHeights, fontScale, logos };
+}
+function loadInitialConfig() {
+  try { const s = localStorage.getItem(LS_KEY); if (s) return JSON.parse(s); } catch(e) {}
+  return null;
+}
+const INIT_CONFIG = loadInitialConfig();
+
+function PosterApp() {
+  const [layout, setLayout] = useState(INIT_CONFIG ? cloneLayout({columns: INIT_CONFIG.columns}) : cloneLayout(DEFAULT_LAYOUT));
+  const [selectedCard, setSelectedCard] = useState(null);
+  const [cardHeights, setCardHeights] = useState(INIT_CONFIG?.cardHeights || {...DEFAULT_CARD_HEIGHTS});
+  const [preview, setPreview] = useState(false);
+  const [logos, setLogos] = useState(INIT_CONFIG?.logos || DEFAULT_LOGOS);
+  const [fontScale, setFontScaleState] = useState(INIT_CONFIG?.fontScale || DEFAULT_FONT_SCALE);
+  const currentScaleRef = useRef(1);
+  const posterRef = useRef(null);
+
+  useEffect(() => { const cfg = getFullConfig(layout, cardHeights, fontScale, logos); localStorage.setItem(LS_KEY, JSON.stringify(cfg)); }, [layout, cardHeights, fontScale, logos]);
+  useEffect(() => { document.documentElement.style.setProperty('--font-scale', fontScale); }, [fontScale]);
+  useEffect(() => { document.body.classList.toggle('preview', preview); }, [preview]);
+
+  const fit = useCallback(() => {
+    if (window.matchMedia('print').matches) return;
+    const pW = POSTER_W_MM * MM, pH = POSTER_H_MM * MM;
+    const scale = Math.min(window.innerWidth / pW, window.innerHeight / pH);
+    currentScaleRef.current = scale;
+    document.documentElement.style.setProperty('--ui', 1 / scale);
+    const left = (window.innerWidth - pW * scale) / 2;
+    const top = (window.innerHeight - pH * scale) / 2;
+    document.body.style.transform = 'translate(' + left + 'px,' + top + 'px) scale(' + scale + ')';
+  }, []);
+  useEffect(() => { fit(); window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit); }, [fit]);
+
+
+  useEffect(() => {
+    function handler(e) { if (selectedCard && !e.target.closest('.swap-handle') && !e.target.closest('.drop-zone')) setSelectedCard(null); }
+    document.addEventListener('click', handler); return () => document.removeEventListener('click', handler);
+  }, [selectedCard]);
+
+  function swapCards(id1, id2) {
+    if (id1 === id2) return false;
+    setLayout(prev => { const next = cloneLayout(prev); let l1, l2; for (const c of next.columns) { const i1 = c.cards.indexOf(id1); if (i1!==-1) l1={col:c,idx:i1}; const i2 = c.cards.indexOf(id2); if (i2!==-1) l2={col:c,idx:i2}; } if (!l1||!l2) return prev; l1.col.cards[l1.idx]=id2; l2.col.cards[l2.idx]=id1; return next; });
+    setCardHeights(prev => { const n={...prev}; delete n[id1]; delete n[id2]; return n; });
+    return true;
+  }
+  function moveCard(cardId, targetColId, position) {
+    setLayout(prev => { const next = cloneLayout(prev); for (const c of next.columns) { const i = c.cards.indexOf(cardId); if (i!==-1) { c.cards.splice(i,1); break; } } const tc = next.columns.find(c=>c.id===targetColId); if (!tc) return prev; tc.cards.splice(Math.max(0,Math.min(position,tc.cards.length)),0,cardId); return next; });
+    setCardHeights(prev => { const n={...prev}; delete n[cardId]; return n; });
+  }
+  function setColumnWidth(colId, widthMm) { setLayout(prev => { const next = cloneLayout(prev); const c = next.columns.find(c=>c.id===colId); if (!c) return prev; c.widthMm = widthMm; return next; }); }
+  function setCardHeight(cardId, heightMm) { setCardHeights(prev => ({...prev, [cardId]: heightMm})); }
+  function getWaste() { let total=0; const details=[]; document.querySelectorAll('.fig-wrap').forEach(fw => { const img=fw.querySelector('img'); if(!img)return; const fr=fw.getBoundingClientRect(),ir=img.getBoundingClientRect(); const wH=Math.abs(fr.height-ir.height),wW=Math.abs(fr.width-ir.width); total+=wH+wW; details.push({card:fw.closest('.card')?.dataset.id,wasteH:Math.round(wH),wasteW:Math.round(wW),pct:Math.round((wH+wW)/(fr.height+fr.width)*100)}); }); return {total:Math.round(total),details}; }
+  function getLayout() { const s=currentScaleRef.current; const r=[]; document.querySelectorAll('#poster > .col').forEach(col => { const cards=[]; col.querySelectorAll('.card').forEach(c => { const b=c.getBoundingClientRect(); cards.push({id:c.dataset.id,height:Math.round(b.height/s),heightMm:Math.round(b.height/s/MM),grow:c.classList.contains('grow')}); }); r.push({colId:col.id,widthPx:Math.round(col.getBoundingClientRect().width/s),widthMm:Math.round(col.getBoundingClientRect().width/s/MM),cards}); }); return r; }
+
+  function resetLayout() { setLayout(cloneLayout(DEFAULT_LAYOUT)); setCardHeights({...DEFAULT_CARD_HEIGHTS}); setFontScaleState(DEFAULT_FONT_SCALE); setLogos([...DEFAULT_LOGOS]); setSelectedCard(null); localStorage.removeItem(LS_KEY); }
+  function saveConfig() { const cfg=getFullConfig(layout,cardHeights,fontScale,logos); const b=new Blob([JSON.stringify(cfg,null,2)+'\n'],{type:'application/json'}); const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download='poster-config.json'; a.click(); URL.revokeObjectURL(u); }
+  function copyConfig() { navigator.clipboard.writeText(JSON.stringify(getFullConfig(layout,cardHeights,fontScale,logos),null,2)).then(()=>alert('Config copied! Paste it to Claude.')); }
+  function setFontScale(s) { setFontScaleState(parseFloat(s)||1.3); }
+
+  useEffect(() => { window.posterAPI = { swapCards, moveCard, setColumnWidth, setCardHeight, setFontScale, getWaste, getLayout, getConfig:()=>getFullConfig(layout,cardHeights,fontScale,logos), resetLayout, saveConfig, copyConfig }; });
+
+  function handleSwapClick(cardId, e) { e.stopPropagation(); if (!selectedCard) setSelectedCard(cardId); else if (selectedCard===cardId) setSelectedCard(null); else { swapCards(selectedCard, cardId); setSelectedCard(null); } }
+  function handleDropZone(targetColId, position, e) { e.stopPropagation(); if (!selectedCard) return; moveCard(selectedCard, targetColId, position); setSelectedCard(null); }
+
+  function handleColResize(dividerIdx, e) {
+    e.preventDefault(); const handle=e.currentTarget; handle.classList.add('active');
+    const leftFixed=layout.columns[dividerIdx].widthMm!=null; const targetColIdx=leftFixed?dividerIdx:dividerIdx+1; const invert=leftFixed?1:-1;
+    const targetEl=document.getElementById(layout.columns[targetColIdx].id);
+    const startX=e.clientX; const scale=currentScaleRef.current;
+    const startW=targetEl.getBoundingClientRect().width/scale;
+    function onMove(ev) { const dx=(ev.clientX-startX)/scale*invert; const newW=Math.max(120,(startW+dx)/MM); setLayout(prev => { const next=cloneLayout(prev); next.columns[targetColIdx].widthMm=Math.round(newW); return next; }); }
+    function onUp() { document.removeEventListener('mousemove',onMove); document.removeEventListener('mouseup',onUp); handle.classList.remove('active'); document.body.style.cursor=''; }
+    document.body.style.cursor='col-resize'; document.addEventListener('mousemove',onMove); document.addEventListener('mouseup',onUp);
+  }
+
+  function handleRowResize(colId, cardAboveIdx, e) {
+    e.preventDefault(); const handle=e.currentTarget; handle.classList.add('active');
+    const col=layout.columns.find(c=>c.id===colId); const aboveId=col.cards[cardAboveIdx];
+    const aboveEl=document.querySelector('[data-id="'+aboveId+'"]'); if(!aboveEl)return;
+    const startY=e.clientY; const scale=currentScaleRef.current; const startH=aboveEl.getBoundingClientRect().height/scale;
+    setCardHeights(prev=>({...prev,[aboveId]:startH/MM}));
+    function onMove(ev) { const dy=(ev.clientY-startY)/scale; setCardHeights(prev=>({...prev,[aboveId]:Math.max(20,(startH+dy)/MM)})); }
+    function onUp() { document.removeEventListener('mousemove',onMove); document.removeEventListener('mouseup',onUp); handle.classList.remove('active'); document.body.style.cursor=''; }
+    document.body.style.cursor='row-resize'; document.addEventListener('mousemove',onMove); document.addEventListener('mouseup',onUp);
+  }
+
+  function isCardGrow(cardId) {
+    if (cardHeights[cardId] != null) return false;
+    for (const col of layout.columns) {
+      const idx = col.cards.indexOf(cardId); if (idx===-1) continue;
+      const hasGrower = col.cards.some(cid => CARD_REGISTRY[cid]?.grow && cardHeights[cid]==null);
+      if (hasGrower) return CARD_REGISTRY[cardId]?.grow || false;
+      const lastFlexible = [...col.cards].reverse().find(cid => cardHeights[cid]==null);
+      return cardId === lastFlexible;
+    }
+    return false;
+  }
+
+  function renderCard(cardId) {
+    const card = CARD_REGISTRY[cardId]; if (!card) return null;
+    const classes = ['card']; if (card.color) classes.push(card.color); if (isCardGrow(cardId)) classes.push('grow'); if (selectedCard===cardId) classes.push('swap-selected');
+    const style = {}; if (cardHeights[cardId]!=null) style.flex='0 0 '+cardHeights[cardId]+'mm';
+    return (<div key={cardId} className={classes.join(' ')} data-id={cardId} style={style}><div className="swap-handle" onClick={(e)=>handleSwapClick(cardId,e)}>&#x2725;</div><h2>{card.title}</h2>{card.body}</div>);
+  }
+
+  function renderDropZone(colId, position) {
+    const visible = selectedCard !== null;
+    return (<div key={'dz-'+colId+'-'+position} className={'drop-zone'+(visible?' visible':'')} onClick={(e)=>handleDropZone(colId,position,e)}>{visible && <div className="drop-zone-inner" />}</div>);
+  }
+
+  function renderColumn(col) {
+    const style = col.widthMm != null ? {flex:'0 0 '+col.widthMm+'mm'} : {flex:'1 1 0'};
+    const children = [renderDropZone(col.id, 0)];
+    col.cards.forEach((cardId, i) => {
+      children.push(renderCard(cardId));
+      if (i < col.cards.length - 1) children.push(<div key={'row-'+col.id+'-'+i} className="divider row-resize" onMouseDown={(e)=>handleRowResize(col.id,i,e)} />);
+      children.push(renderDropZone(col.id, i + 1));
+    });
+    return (<div key={col.id} className="col" id={col.id} style={style}>{children}</div>);
+  }
+
+  return (
+    <>
+      <div className="toolbar">
+        <button onClick={()=>setPreview(!preview)} style={preview?{background:'#0e6b6b',color:'#fff'}:{}}>{preview?'Edit':'Preview'}</button>
+        {!preview && <>
+          <button onClick={()=>setFontScale(Math.max(0.8,fontScale-0.1))}>A-</button>
+          <button onClick={()=>setFontScale(fontScale+0.1)}>A+</button>
+          <button onClick={saveConfig} title="Download poster-config.json">Save</button>
+          <button onClick={copyConfig} title="Copy config JSON to clipboard">Copy Config</button>
+          <button onClick={resetLayout}>Reset</button>
+        </>}
+      </div>
+
+      <div className="header">
+        <div className="header-left">
+          <h1><span className="m">M-PFT:</span> Angular Margin for Calibrated Prompt-Tuning of Fine‑Tuned Vision-Language Models</h1>
+          <div className="authors">Shihab Aaqil Ahamed<sup>*1,2</sup>, Mohamed Ansaff<sup>*3</sup>, Nang Khin Myat Lay Phyu<sup>3</sup>, Udaya S.K.P. Miriya Thanthrige<sup>2</sup>, Chamira U. S. Edussooriya<sup>2</sup>, Ranga Rodrigo<sup>2</sup>, Muhammad Haris Khan<sup>1</sup></div>
+          <div className="aff"><sup>1</sup>Mohamed bin Zayed University of Artificial Intelligence, UAE &ensp; <sup>2</sup>University of Moratuwa, Sri Lanka &ensp; <sup>3</sup>Albukhary International University, Malaysia &ensp; <sup>*</sup>Equal contribution</div>
+        </div>
+        <div className="header-logos">{logos.map((l, i) => <img key={i} src={l.src} alt={l.alt} style={{height:l.heightMm+'mm'}} />)}</div>
+        <div className="header-right">
+          <div className="venue"><img src="logos/logo-wacv2027-color.png" alt="WACV 2027" /></div>
+          <div className="qr"><img src="qr.svg" alt="Project page QR code" /><div className="ql">Paper &amp; code</div></div>
+        </div>
+      </div>
+
+      <div className="poster" id="poster" ref={posterRef}>
+        {layout.columns.map((col, colIdx) => {
+          const elements = [];
+          if (colIdx > 0) elements.push(<div key={'col-div-'+colIdx} className="divider col-resize" onMouseDown={(e)=>handleColResize(colIdx-1,e)} />);
+          elements.push(renderColumn(col));
+          return elements;
+        })}
+      </div>
+    </>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<PosterApp />);
+</script>
+</body>
+</html>
