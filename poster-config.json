@@ -2,36 +2,26 @@
   "columns": [
     {
       "id": "col1",
-      "widthMm": 314,
+      "widthMm": 400,
       "cards": [
-        "problem"
+        "motivation",
+        "insights"
       ]
     },
     {
       "id": "col2",
-      "widthMm": 298,
+      "widthMm": null,
       "cards": [
-        "idea",
-        "method"
+        "method",
+        "experiments"
       ]
     },
     {
       "id": "col3",
-      "widthMm": null,
+      "widthMm": 386,
       "cards": [
-        "novel",
-        "average",
-        "shots"
-      ]
-    },
-    {
-      "id": "col4",
-      "widthMm": 282,
-      "cards": [
-        "drift",
-        "ablation",
-        "shift",
-        "takeaways"
+        "analysis",
+        "conclusion"
       ]
     }
   ],
@@ -41,22 +31,22 @@
     {
       "src": "logos/logo-mbzuai.png",
       "alt": "MBZUAI",
-      "heightMm": 22
+      "heightMm": 21
     },
     {
       "src": "logos/logo-aiu.png",
       "alt": "Albukhary International University",
-      "heightMm": 32
+      "heightMm": 31
     },
     {
       "src": "logos/logo-entc.png",
       "alt": "ENTC, University of Moratuwa",
-      "heightMm": 28
+      "heightMm": 26
     },
     {
       "src": "logos/logo-uom.png",
       "alt": "University of Moratuwa",
-      "heightMm": 21
+      "heightMm": 19
     }
   ]
 }
